@@ -1,0 +1,20 @@
+<nav class="navbar">
+  <div class="navbar__inner">
+    <a href="/" class="navbar__logo">Dev<span>Blog</span></a>
+    <ul class="navbar__links">
+      <% if (locals.currentUser) { %>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/posts/new">Write</a></li>
+        <li><a href="/profile/<%= currentUser.id %>">Profile</a></li>
+        <li>
+          <form action="/logout" method="GET" style="display:inline">
+            <button type="submit" class="btn btn--ghost btn--sm" style="font-family:inherit">Logout</button>
+          </form>
+        </li>
+      <% } else { %>
+        <li><a href="/login">Login</a></li>
+        <li><a href="/register" class="btn-nav">Get Started</a></li>
+      <% } %>
+    </ul>
+  </div>
+</nav>

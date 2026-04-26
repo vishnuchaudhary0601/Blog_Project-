@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <section class="hero">
+    <div class="container">
+      <span class="hero__eyebrow">✦ The Developer's Corner</span>
+      <h1 class="hero__title">Write code.<br/><em>Tell stories.</em></h1>
+      <p class="hero__sub">A minimal blog for developers to share tutorials, insights, and ideas with the world.</p>
+      <div class="hero__cta">
+        <% if (locals.currentUser) { %>
+          <a href="/posts/new" class="btn btn--primary">Write a Post</a>
+          <a href="/dashboard" class="btn btn--secondary">Browse Posts</a>
+        <% } else { %>
+          <a href="/register" class="btn btn--primary">Start Writing</a>
+          <a href="/dashboard" class="btn btn--secondary">Browse Posts</a>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section__header">
+        <div class="section__label">Latest</div>
+        <h2 class="section__title">Recent Posts</h2>
+      </div>
+
+      <% if (posts.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state__icon">✍</div>
+          <h3>No posts yet</h3>
+          <p>Be the first to write something.</p>
+          <a href="/register" class="btn btn--primary mt-2">Create Account</a>
+        </div>
+      <% } else { %>
+        <div class="posts-grid">
+          <% posts.forEach(post => { %>
+            <article class="post-card">
+              <div class="post-card__cover">
+                <% if (post.coverImage) { %>
+                  <img src="<%= post.coverImage %>" alt="<%= post.title %>" />
+                <% } else { %>
+                  <div class="post-card__cover-placeholder">✦</div>
+                <% } %>
+              </div>
+              <div class="post-card__body">
+                <% if (post.tags && post.tags.length) { %>
+                  <div class="post-card__tags">
+                    <% post.tags.slice(0,2).forEach(tag => { %>
+                      <span class="post-card__tag"># <%= tag %></span>
+                    <% }) %>
+                  </div>
+                <% } %>
+                <h3 class="post-card__title"><a href="/posts/<%= post._id %>" style="color:inherit"><%= post.title %></a></h3>
+                <p class="post-card__excerpt"><%= post.excerpt %></p>
+                <div class="post-card__footer">
+                  <div class="post-card__author">
+                    <div class="post-card__avatar"><%= post.author.name.charAt(0).toUpperCase() %></div>
+                    <a href="/profile/<%= post.author._id %>" style="color:inherit"><%= post.author.name %></a>
+                  </div>
+                  <div class="post-card__meta">
+                    <span>❤ <%= post.likeCount %></span>
+                    <span><%= new Date(post.createdAt).toLocaleDateString('en-US', {month:'short', day:'numeric'}) %></span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+        <div class="text-center mt-3">
+          <a href="/dashboard" class="btn btn--secondary">View All Posts →</a>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

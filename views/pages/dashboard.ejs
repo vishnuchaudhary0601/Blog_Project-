@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> — DevBlog</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main>
+    <div class="container">
+      <div class="dashboard-header">
+        <div class="dashboard-header__top">
+          <div>
+            <div class="section__label">All Posts</div>
+            <h1 style="font-size:clamp(1.5rem,3vw,2rem)">Dashboard</h1>
+          </div>
+          <% if (locals.currentUser) { %>
+            <a href="/posts/new" class="btn btn--primary">+ Write Post</a>
+          <% } %>
+        </div>
+
+        <form class="search-bar" action="/dashboard" method="GET">
+          <input type="text" name="search" placeholder="Search posts…" value="<%= search %>" />
+          <button type="submit" class="btn btn--secondary">Search</button>
+          <% if (search) { %>
+            <a href="/dashboard" class="btn btn--ghost">✕</a>
+          <% } %>
+        </form>
+
+        <% if (search) { %>
+          <p class="text-muted mt-1" style="font-size:0.85rem">
+            Showing results for "<strong><%= search %></strong>" — <%= pagination.total %> found
+          </p>
+        <% } %>
+      </div>
+
+      <% if (posts.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state__icon">📭</div>
+          <h3><%= search ? 'No results found' : 'No posts yet' %></h3>
+          <p><%= search ? 'Try a different search term.' : 'Be the first to write something!' %></p>
+          <% if (locals.currentUser && !search) { %>
+            <a href="/posts/new" class="btn btn--primary mt-2">Write First Post</a>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="posts-grid">
+          <% posts.forEach(post => { %>
+            <article class="post-card">
+              <div class="post-card__cover">
+                <% if (post.coverImage) { %>
+                  <img src="<%= post.coverImage %>" alt="<%= post.title %>" />
+                <% } else { %>
+                  <div class="post-card__cover-placeholder">✦</div>
+                <% } %>
+              </div>
+              <div class="post-card__body">
+                <% if (post.tags && post.tags.length) { %>
+                  <div class="post-card__tags">
+                    <% post.tags.slice(0,3).forEach(tag => { %>
+                      <span class="post-card__tag"># <%= tag %></span>
+                    <% }) %>
+                  </div>
+                <% } %>
+                <h3 class="post-card__title">
+                  <a href="/posts/<%= post._id %>" style="color:inherit"><%= post.title %></a>
+                </h3>
+                <p class="post-card__excerpt"><%= post.excerpt %></p>
+                <div class="post-card__footer">
+                  <div class="post-card__author">
+                    <div class="post-card__avatar"><%= post.author.name.charAt(0).toUpperCase() %></div>
+                    <a href="/profile/<%= post.author._id %>" style="color:inherit"><%= post.author.name %></a>
+                  </div>
+                  <div class="post-card__meta">
+                    <span class="post-card__likes">❤ <%= post.likeCount %></span>
+                    <span><%= new Date(post.createdAt).toLocaleDateString('en-US', {month:'short', day:'numeric'}) %></span>
+                  </div>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+
+        <!-- Pagination -->
+        <% if (pagination.pages > 1) { %>
+          <nav class="pagination">
+            <% if (pagination.hasPrev) { %>
+              <a href="/dashboard?page=<%= pagination.page - 1 %><%= search ? '&search=' + search : '' %>">‹</a>
+            <% } %>
+            <% for (let i = 1; i <= pagination.pages; i++) { %>
+              <% if (i === pagination.page) { %>
+                <span class="active"><%= i %></span>
+              <% } else if (i === 1 || i === pagination.pages || Math.abs(i - pagination.page) <= 2) { %>
+                <a href="/dashboard?page=<%= i %><%= search ? '&search=' + search : '' %>"><%= i %></a>
+              <% } else if (Math.abs(i - pagination.page) === 3) { %>
+                <span class="dots">…</span>
+              <% } %>
+            <% } %>
+            <% if (pagination.hasNext) { %>
+              <a href="/dashboard?page=<%= pagination.page + 1 %><%= search ? '&search=' + search : '' %>">›</a>
+            <% } %>
+          </nav>
+        <% } %>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>

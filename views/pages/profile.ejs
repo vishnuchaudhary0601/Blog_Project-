@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title><%= title %> — DevBlog</title>
+  <link rel="stylesheet" href="/css/style.css"/>
+</head>
+<body>
+  <%- include('../partials/navbar') %>
+
+  <main>
+    <div class="container">
+
+      <!-- Profile Header -->
+      <div class="profile-header">
+        <div class="profile-header__inner">
+          <div class="profile-avatar">
+            <% if (profileUser.avatar) { %>
+              <img src="<%= profileUser.avatar %>" alt="<%= profileUser.name %>"/>
+            <% } else { %>
+              <%= profileUser.name.charAt(0).toUpperCase() %>
+            <% } %>
+          </div>
+          <div class="profile-info">
+            <h1 class="profile-info__name"><%= profileUser.name %></h1>
+            <p class="profile-info__bio"><%= profileUser.bio || 'No bio yet.' %></p>
+            <div class="profile-info__meta">
+              <span>✉ <%= profileUser.email %></span>
+              &nbsp;·&nbsp;
+              <span>📝 <%= posts.length %> post<%= posts.length !== 1 ? 's' : '' %></span>
+              &nbsp;·&nbsp;
+              <span>Joined <%= new Date(profileUser.createdAt).toLocaleDateString('en-US', {month:'long', year:'numeric'}) %></span>
+            </div>
+            <% if (locals.currentUser && locals.currentUser.id === profileUser._id.toString()) { %>
+              <a href="/profile/edit/me" class="btn btn--secondary btn--sm mt-2">Edit Profile</a>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Posts -->
+      <div class="section__header">
+        <div class="section__label">Written by <%= profileUser.name %></div>
+        <h2 class="section__title">Posts</h2>
+      </div>
+
+      <% if (posts.length === 0) { %>
+        <div class="empty-state">
+          <div class="empty-state__icon">✍</div>
+          <h3>No posts yet</h3>
+          <% if (locals.currentUser && locals.currentUser.id === profileUser._id.toString()) { %>
+            <a href="/posts/new" class="btn btn--primary mt-2">Write Your First Post</a>
+          <% } %>
+        </div>
+      <% } else { %>
+        <div class="posts-grid">
+          <% posts.forEach(post => { %>
+            <article class="post-card">
+              <div class="post-card__cover">
+                <% if (post.coverImage) { %>
+                  <img src="<%= post.coverImage %>" alt="<%= post.title %>"/>
+                <% } else { %>
+                  <div class="post-card__cover-placeholder">✦</div>
+                <% } %>
+              </div>
+              <div class="post-card__body">
+                <% if (post.tags && post.tags.length) { %>
+                  <div class="post-card__tags">
+                    <% post.tags.slice(0,2).forEach(tag => { %>
+                      <span class="post-card__tag"># <%= tag %></span>
+                    <% }) %>
+                  </div>
+                <% } %>
+                <h3 class="post-card__title">
+                  <a href="/posts/<%= post._id %>" style="color:inherit"><%= post.title %></a>
+                </h3>
+                <p class="post-card__excerpt"><%= post.excerpt %></p>
+                <div class="post-card__footer">
+                  <span class="text-muted" style="font-size:0.8rem">
+                    <%= new Date(post.createdAt).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) %>
+                  </span>
+                  <span class="text-muted" style="font-size:0.8rem">❤ <%= post.likeCount %></span>
+                </div>
+              </div>
+            </article>
+          <% }) %>
+        </div>
+      <% } %>
+    </div>
+  </main>
+
+  <%- include('../partials/footer') %>
+</body>
+</html>
